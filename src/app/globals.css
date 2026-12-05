@@ -1,0 +1,234 @@
+@import "tailwindcss";
+/* HeroUI v3 — must be immediately after tailwindcss (import order matters) */
+@import "@heroui/styles";
+
+/* ==================== Colors & design: "Aurora Indigo" redesign ====================
+   Applied the officially supported HeroUI v3 way — CSS variable overrides in
+   :root (light) and .dark. @heroui/styles maps every token to utilities via
+   @theme inline, so all HeroUI components and app markup share ONE identical
+   color system in both modes — no color mismatch is possible. Every hex below
+   is a default Tailwind (HeroUI) palette code.
+
+   Token           Light                  Dark
+   accent          #4F46E5  indigo-600    #6366F1  indigo-500
+   secondary       #7C3AED  violet-600    #8B5CF6  violet-500
+   background      #FAFAFA  zinc-50       #09090B  zinc-950
+   surface         #FFFFFF  white         #18181B  zinc-900
+   foreground      #18181B  zinc-900      #FAFAFA  zinc-50
+   muted           #52525B  zinc-600      #A1A1AA  zinc-400
+   border          #E4E4E7  zinc-200      #27272A  zinc-800
+   success         #16A34A  green-600     (same in both modes)
+   warning         #D97706  amber-600     (same in both modes)
+   danger          #DC2626  red-600       (same in both modes)
+   ======================================================================== */
+
+/* ---------- Light theme (Aurora Indigo) ---------- */
+:root {
+  /* Primitives — re-tuned to the zinc neutrals; every derived -foreground
+     token built on them follows automatically. */
+  --snow: #FAFAFA;      /* zinc-50  (HeroUI default: oklch(0.9911 0 0)) */
+  --eclipse: #18181B;   /* zinc-900 (HeroUI default: oklch(0.2103 ...)) */
+
+  /* Primary brand: indigo (navbar, main buttons) */
+  --accent: #4F46E5;    /* indigo-600 */
+  --accent-foreground: var(--snow);
+
+  /* Page background, headings/numbers, subtitles/labels */
+  --background: #FAFAFA;  /* zinc-50  */
+  --foreground: #18181B;  /* zinc-900 */
+  --muted: #52525B;       /* zinc-600 */
+
+  /* Cards & tables stay pure white; inset surfaces zinc */
+  --surface-secondary: #F4F4F5;  /* zinc-100 */
+  --surface-tertiary: #E4E4E7;   /* zinc-200 */
+  --default: #E4E4E7;            /* zinc-200 */
+  --border: #E4E4E7;             /* zinc-200 — table lines / dividers */
+  --separator: #E4E4E7;          /* zinc-200 */
+
+  /* Status colors (standard semantics, unchanged) */
+  --success: #16A34A;     /* green-600 — approved          */
+  --warning: #D97706;     /* amber-600 — pending / warning */
+  --danger: #DC2626;      /* red-600   — rejected / error  */
+
+  /* Secondary highlight: violet accents, OT / money stats */
+  --secondary: #7C3AED;   /* violet-600 */
+
+  /* Chart palette — approved codes only */
+  --chart-1: var(--accent);     /* #4F46E5 indigo — primary        */
+  --chart-2: var(--secondary);  /* #7C3AED violet — OT / money     */
+  --chart-3: var(--success);    /* #16A34A approved green          */
+  --chart-4: var(--danger);     /* #DC2626 holiday / rejected      */
+  --chart-5: var(--warning);    /* #D97706 pending amber           */
+
+  /* Redesign: larger radii for a softer, modern look */
+  --radius: 0.75rem;
+
+  /* Redesign: lifted, softly tinted surface shadows */
+  --surface-shadow:
+    0 1px 2px 0 rgba(24, 24, 27, 0.05),
+    0 6px 24px -4px rgba(79, 70, 229, 0.10),
+    0 0 1px 0 rgba(24, 24, 27, 0.06);
+  --overlay-shadow:
+    0 2px 8px 0 rgba(0, 0, 0, 0.06), 0 -6px 12px 0 rgba(0, 0, 0, 0.03),
+    0 16px 40px -8px rgba(79, 70, 229, 0.18);
+}
+
+/* ---------- Dark theme (Aurora Indigo) ---------- */
+.dark {
+  color-scheme: dark;
+
+  /* Primary button: indigo-500 */
+  --accent: #6366F1;      /* indigo-500 */
+
+  /* Backgrounds and text */
+  --background: #09090B;  /* zinc-950 */
+  --foreground: #FAFAFA;  /* zinc-50  */
+  --muted: #A1A1AA;       /* zinc-400 */
+
+  /* Card surface + zinc inset surfaces (HeroUI color-mix pattern) */
+  --surface: #18181B;     /* zinc-900 */
+  --surface-secondary: color-mix(in oklab, var(--surface) 88%, var(--foreground) 12%);
+  --surface-tertiary: #27272A;  /* zinc-800 */
+  --overlay: #18181B;     /* zinc-900 */
+  --field-background: #18181B;
+  --default: #27272A;     /* zinc-800 */
+  --segment: #27272A;     /* zinc-800 */
+  --border: #27272A;      /* zinc-800 */
+  --separator: #27272A;   /* zinc-800 */
+
+  /* Status colors identical to light mode (standard semantics) */
+  --warning: #D97706;     /* amber-600 */
+  --danger: #DC2626;      /* red-600   */
+
+  /* Secondary highlight (dark-optimized violet) */
+  --secondary: #8B5CF6;   /* violet-500 */
+
+  /* Chart palette (dark-optimized brand/secondary) */
+  --chart-1: var(--accent);     /* #6366F1 */
+  --chart-2: var(--secondary);  /* #8B5CF6 */
+
+  /* Redesign: gentle indigo glow around surfaces in dark mode */
+  --overlay-shadow:
+    0 0 1px 0 rgba(255, 255, 255, 0.3) inset,
+    0 16px 40px -12px rgba(99, 102, 241, 0.25);
+}
+
+/* Register the app-level tokens with Tailwind so utilities such as
+   text-secondary, bg-secondary/10, text-chart-2, bg-chart-4, border-chart-4/40,
+   from-accent, to-secondary ... are generated. `inline` keeps var() references
+   so the .dark overrides above propagate automatically. */
+@theme inline {
+  --color-secondary: var(--secondary);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+}
+
+/* ==================== App font ====================
+   Noto Serif Bengali is the primary UI font (authorized): it covers the
+   Bengali script plus basic Latin, so the whole app renders in one
+   consistent serif family. Geist stays as a deep fallback. */
+body {
+  font-family: var(--font-noto-serif-bengali), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+
+  /* Redesign: fixed aurora wash — soft indigo/violet glows behind the page */
+  background-color: var(--background);
+  background-image:
+    radial-gradient(55rem 28rem at 108% -12%, color-mix(in oklab, var(--accent) 8%, transparent), transparent 58%),
+    radial-gradient(46rem 24rem at -14% 6%, color-mix(in oklab, var(--secondary) 7%, transparent), transparent 55%);
+  background-attachment: fixed;
+}
+
+.dark body {
+  background-image:
+    radial-gradient(55rem 28rem at 108% -12%, color-mix(in oklab, var(--accent) 12%, transparent), transparent 58%),
+    radial-gradient(46rem 24rem at -14% 6%, color-mix(in oklab, var(--secondary) 10%, transparent), transparent 55%);
+}
+
+/* ==================== App utilities ==================== */
+
+/* Redesign: brand gradient (indigo → violet) for hero chips and key CTAs */
+.gradient-brand {
+  background-image: linear-gradient(135deg, var(--accent) 0%, var(--secondary) 100%);
+}
+
+/* Redesign: soft brand wash for banners / highlight strips */
+.gradient-brand-soft {
+  background-image: linear-gradient(135deg, color-mix(in oklab, var(--accent) 12%, transparent) 0%, color-mix(in oklab, var(--secondary) 12%, transparent) 100%);
+}
+
+/* Redesign: glass surface for cards floating over the aurora wash */
+.glass {
+  background-color: color-mix(in oklab, var(--surface) 78%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Redesign: indigo glow ring for brand chips */
+.shadow-glow {
+  box-shadow: 0 8px 24px -6px color-mix(in oklab, var(--accent) 55%, transparent);
+}
+
+/* Mobile safe area support */
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.safe-area-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Prevent text selection on interactive elements */
+.no-select {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Input zoom prevention on iOS */
+@media screen and (max-width: 768px) {
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"],
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* ==================== Calendar ==================== */
+/* Calendar cells: responsive sizing from tiny phones to large desktops */
+.cal-cell {
+  min-height: clamp(2.75rem, 8vw, 6.5rem);
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+.cal-cell:active {
+  transform: scale(0.97);
+}
+
+/* Calendar month titles must ALWAYS show the full month name — never
+   truncated — on any display size. The grid column adapts instead of the
+   text being cut. */
+.month-name-full {
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* ==================== Print (reports / salary slips) ==================== */
+@media print {
+  body {
+    background: white !important;
+    background-image: none !important;
+  }
+}

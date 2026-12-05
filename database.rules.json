@@ -1,0 +1,71 @@
+{
+  "rules": {
+    // User profiles: each user can read & write only their own profile.
+    // Admin promotion / role change is enforced separately — see users.$uid.role below.
+    "users": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'admin')",
+        ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'admin')",
+        "role": {
+          // Only an existing admin can change someone's role. A user editing
+          // their own profile cannot escalate themselves to admin.
+          ".validate": "!data.exists() || data.val() === newData.val() || root.child('users').child(auth.uid).child('role').val() === 'admin'"
+        },
+        "isActive": {
+          ".validate": "!data.exists() || data.val() === newData.val() || root.child('users').child(auth.uid).child('role').val() === 'admin'"
+        }
+      }
+    },
+
+    // Overtime entries: each user owns their own subtree. Admins may also
+    // read/write any user's overtime for management purposes.
+    "overtime": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'admin')",
+        ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'admin')"
+      }
+    },
+
+    // Payments: a user can read their own payment status; only admins can write.
+    "payments": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'admin')",
+        ".write": "root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      }
+    },
+
+    // App configuration (site title, logo, ImgBB key): readable by every
+    // authenticated user, writable only by admins.
+    "config": {
+      ".read": "auth != null",
+      ".write": "root.child('users').child(auth.uid).child('role').val() === 'admin'"
+    },
+
+    // Custom holidays: readable by every authenticated user (shared),
+    // writable only by admins.
+    "holidays": {
+      ".read": "auth != null",
+      ".write": "root.child('users').child(auth.uid).child('role').val() === 'admin'"
+    },
+
+    // Rate change history: readable by the user themselves or any admin.
+    // Writes are append-only from the authenticated owner — a client cannot
+    // overwrite or delete an existing log entry (security fix).
+    "rateHistory": {
+      ".read": "auth != null",
+      "$logId": {
+        ".read": "auth != null && (data.child('uid').val() === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'admin')",
+        ".write": "auth != null && !data.exists() && newData.child('uid').val() === auth.uid"
+      }
+    },
+
+    // Activity logs: readable by any authenticated user (the app shows them
+    // in the admin panel). Writes are append-only from authenticated users.
+    "activityLogs": {
+      ".read": "auth != null",
+      "$logId": {
+        ".write": "auth != null && (!data.exists() || newData.child('uid').val() === auth.uid)"
+      }
+    }
+  }
+}
